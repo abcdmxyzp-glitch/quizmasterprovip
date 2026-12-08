@@ -71,7 +71,14 @@
      <label class="btn-mini">⬆ Nhập file sao lưu<input id="importBackupInput" type="file" accept=".json,application/json" hidden></label>
     </div>
    </section>
-
+<section class="panel">
+    <div class="section-heading">
+     <div><p class="eyebrow">CHIA SẺ TRỰC TIẾP</p><h2>Đề thi có sẵn</h2></div>
+     <button id="refreshCloudExamsBtn" class="text-btn" type="button">↻ Tải lại</button>
+    </div>
+    <p class="muted small">Bấm vào tên đề bất kỳ để vào làm bài ngay.</p>
+    <div id="cloudExamList" class="bank-list"><p class="muted">Đang tải danh sách đề...</p></div>
+   </section>
    <section class="panel"><div class="section-heading"><div><p class="eyebrow">THEO DÕI</p><h2>Lịch sử làm bài</h2></div><button id="clearHistoryBtn" class="text-btn">Xóa</button></div><div id="historyList" class="history-list"><p class="muted">Chưa có lần thi nào.</p></div></section>
    <section class="panel"><p class="eyebrow">PHÂN TÍCH HỌC TẬP</p><h2>Câu hỏi thường sai</h2><div id="weakList" class="history-list"><p class="muted">Chưa có dữ liệu. Hãy làm bài để bắt đầu thống kê.</p></div><button id="clearStatsBtn" class="text-btn">Xóa thống kê lỗi</button></section>
   </aside>
