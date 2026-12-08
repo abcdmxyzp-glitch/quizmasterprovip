@@ -812,7 +812,7 @@ $("clearStatsBtn").onclick=()=>{if(confirm("Xóa thống kê câu thường sai?
  renderHistory();renderWeak();
  await migrateLegacyLocalStorageIfNeeded();
  await reloadBanksAndRender();
-})();const FIREBASE_DB_URL = "https://quizmaster-da7f5-default-rtdb.firebaseio.com/";
+})();const FIREBASE_DB_URL = "https://quizmaster-da7f5-default-rtdb.firebaseio.com";
 
 async function publishBankToCloud(bankRecord) {
  if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("URL-DATABASE-CUA-BAN")) return;
@@ -867,5 +867,6 @@ async function fetchCloudExams() {
  } catch (e) {
   listEl.innerHTML = '<p class="muted small">Không tải được danh sách đề từ cloud.</p>';
  }
-}
+}setTimeout(fetchCloudExams, 300);
+$("refreshCloudExamsBtn")?.addEventListener("click", fetchCloudExams);
 })();
