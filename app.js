@@ -410,7 +410,10 @@ async function saveDraftToBank(){
 
  try{
   await dbPutBank(bankRecord);
-  await reloadBanksAndRender(id);
+  await publishBankToCloud(bankRecord);
+await fetchCloudExams();
+  await reloadBanksAndRender(id);await fetchCloudExams();
+$("refreshCloudExamsBtn")?.addEventListener("click", fetchCloudExams);
   showView(homeView);
   toast(`Đã lưu [${subject} · ${topic}] (${clonedQuestions.length} câu) vào kho!`);
  }catch(err){
@@ -809,5 +812,60 @@ $("clearStatsBtn").onclick=()=>{if(confirm("Xóa thống kê câu thường sai?
  renderHistory();renderWeak();
  await migrateLegacyLocalStorageIfNeeded();
  await reloadBanksAndRender();
-})();
+})();const FIREBASE_DB_URL = "https://console.firebase.google.com/project/quizmaster-da7f5/database/quizmaster-da7f5-default-rtdb/data/~2F";
+
+async function publishBankToCloud(bankRecord) {
+ if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("URL-DATABASE-CUA-BAN")) return;
+ const safeId = encodeURIComponent(bankRecord.id);
+ const res = await fetch(`${FIREBASE_DB_URL}/exams/${safeId}.json`, {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(bankRecord)
+ });
+ if (!res.ok) throw new Error("Không đẩy được đề lên cloud.");
+}
+
+async function fetchCloudExams() {
+ const listEl = $("cloudExamList");
+ if (!listEl) return;
+ if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("URL-DATABASE-CUA-BAN")) {
+  listEl.innerHTML = '<p class="muted small">Chưa cấu hình FIREBASE_DB_URL.</p>';
+  return;
+ }
+ try {
+  const res = await fetch(`${FIREBASE_DB_URL}/exams.json`, { cache: "no-store" });
+  if (!res.ok) throw new Error("Lỗi tải danh sách đề.");
+  const raw = await res.json();
+  const items = raw ? Object.values(raw).filter(x => Array.isArray(x.questions) && x.questions.length) : [];
+  items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+  if (!items.length) {
+   listEl.innerHTML = '<p class="muted small">Chưa có đề nào được xuất bản lên web.</p>';
+   return;
+  }
+  listEl.innerHTML = "";
+  items.forEach(item => {
+   const div = document.createElement("div");
+   div.className = "bank-item";
+   div.innerHTML = `
+    <div>
+     <span class="bank-subject-pill">${escapeHtml(item.subject || "Tổng hợp")}</span>
+     <div class="bank-item-title">${escapeHtml(item.topic || "Đề thi")}</div>
+    </div>
+    <div class="bank-item-meta">${item.questions.length} câu · Cập nhật ${escapeHtml(item.updatedAt || "")}</div>
+    <div class="bank-item-actions">
+     <button class="bank-act-btn primary" type="button" data-cloud-start="${escapeHtml(item.id)}">Làm bài ngay →</button>
+    </div>
+   `;
+   div.querySelector("[data-cloud-start]").addEventListener("click", () => {
+    const validQs = item.questions.filter(q => keyComplete(q));
+    if (!validQs.length) { toast("Đề này chưa có câu nào đủ đáp án đúng."); return; }
+    startExam({ code: "CLOUD", questions: makeSet("CLOUD", validQs, "all", true, true) });
+    $("examCode").textContent = `${item.subject || ""} · ${item.topic || "Đề thi"}`;
+   });
+   listEl.append(div);
+  });
+ } catch (e) {
+  listEl.innerHTML = '<p class="muted small">Không tải được danh sách đề từ cloud.</p>';
+ }
+}
 })();
