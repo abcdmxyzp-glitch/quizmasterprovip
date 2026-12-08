@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Quiz Master - quản lý nhiều bộ đề theo môn học, chuyên đề và luyện thi thông minh">
+<title>Quiz Master | Luyện thi thông minh</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-icon">Q</span> QUIZ MASTER <small>V3</small></a><span class="top-note">Quản lý đa môn học · Chuyên đề · Luyện tập chủ động</span></header>
+<main class="container">
+<section id="homeView">
+ <div class="hero"><div><p class="eyebrow">HỆ THỐNG LUYỆN THI CÁ NHÂN</p><h1>Biến tài liệu thành<br><span>đề thi của riêng bạn.</span></h1><p class="hero-desc">Nhập nhiều file PDF/Word cùng lúc, phân loại theo từng Môn học &amp; Chuyên đề, lưu trữ vĩnh viễn và sao lưu dễ dàng.</p></div><div class="hero-art"><div class="art-sheet">A<br><b>B</b><br>C<br>D</div><div class="art-check">✓</div></div></div>
+ <div class="main-grid">
+  <section class="panel">
+   <div class="section-heading"><div><p class="eyebrow">BƯỚC 01</p><h2>Tải lên &amp; Phân loại chuyên đề</h2></div><span class="step-icon">↥</span></div>
+   <div class="meta-grid">
+    <div class="meta-field">
+     <label for="subjectInput">Môn học</label>
+     <input id="subjectInput" type="text" list="subjectSuggestions" placeholder="VD: Sinh học, Vật lý, Toán...">
+     <datalist id="subjectSuggestions">
+      <option value="Toán học"><option value="Vật lý"><option value="Hóa học"><option value="Sinh học"><option value="Lịch sử"><option value="Ngữ văn"><option value="Tiếng Anh">
+     </datalist>
+    </div>
+    <div class="meta-field">
+     <label for="topicInput">Chuyên đề / Tên bộ đề</label>
+     <input id="topicInput" type="text" placeholder="VD: Di truyền học, Dao động cơ...">
+    </div>
+   </div>
+   <label class="dropzone" id="dropzone" for="fileInput"><span class="upload-symbol">↑</span><strong>Kéo thả 1 hoặc nhiều file vào đây</strong><span>hoặc nhấn để chọn nhiều tài liệu cùng lúc</span><small>Hỗ trợ chọn nhiều file PDF, DOCX</small></label>
+   <input id="fileInput" type="file" multiple accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+   <div id="fileStatus" class="file-status">Chưa có tài liệu nào được chọn.</div>
+   <div class="format-help">
+    <strong>Cách lưu nhiều bộ đề theo môn &amp; chuyên đề</strong>
+    <p><b>1. Nhập nhiều file cùng lúc:</b> Chọn nhiều file PDF/DOCX — có thể gộp thành 1 chuyên đề hoặc lưu tách từng bộ riêng.</p>
+    <p><b>2. Kho bộ đề (IndexedDB):</b> Tự động lưu nhiều bộ đề kèm hình ảnh trên trình duyệt, không lo tràn bộ nhớ như bản cũ.</p>
+    <p><b>3. Sao lưu ra file JSON:</b> Dùng nút <em>Xuất file sao lưu</em> ở cột bên phải để lưu vào máy/Google Drive và nạp lại bất cứ lúc nào.</p>
+   </div>
+
+   <div class="exam-config-box">
+    <div class="exam-config-head">
+     <strong>Cấu hình tạo đề thi</strong>
+     <span id="activeBankBadge" class="active-bank-badge">Chưa chọn bộ đề</span>
+    </div>
+    <div class="field-row"><label for="bankSelect">Nguồn câu hỏi tạo đề</label><select id="bankSelect"><option value="">-- Chọn chuyên đề từ kho bên phải --</option></select></div>
+    <div class="field-row"><label for="questionCount">Số câu mỗi mã đề</label><select id="questionCount"><option value="all">Tất cả câu trong nguồn chọn</option><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option></select></div>
+    <div class="field-row"><label for="duration">Thời gian làm bài</label><select id="duration"><option value="15">15 phút</option><option value="30" selected>30 phút</option><option value="45">45 phút</option><option value="60">60 phút</option><option value="90">90 phút</option><option value="0">Không giới hạn</option></select></div>
+    <div class="field-row"><label for="codeCount">Số mã đề cần tạo</label><select id="codeCount"><option>1</option><option>2</option><option selected>4</option><option>5</option><option>10</option></select></div>
+    <div class="check-row"><label><input type="checkbox" id="shuffleQuestions" checked> Trộn thứ tự câu hỏi</label><label><input type="checkbox" id="shuffleOptions" checked> Trộn đáp án A–D</label></div>
+    <button id="generateBtn" class="btn btn-primary full" disabled>Tạo các mã đề <span>→</span></button>
+    <div id="codePicker" class="code-picker hidden"><strong>Chọn mã đề để làm</strong><div id="codeButtons"></div></div>
+   </div>
+   <p class="privacy-note">Dữ liệu &amp; hình ảnh được lưu cục bộ trong IndexedDB của trình duyệt.</p>
+  </section>
+
+  <aside class="side-column">
+   <section class="panel">
+    <div class="section-heading">
+     <div><p class="eyebrow">KHO LƯU TRỮ ĐA MÔN</p><h2>Ngân hàng chuyên đề (<span id="bankTotalCount">0</span>)</h2></div>
+     <button id="newManualBankBtn" class="text-btn" type="button">＋ Tạo bộ mới</button>
+    </div>
+    <div class="bank-filter-row">
+     <select id="subjectFilter" aria-label="Lọc theo môn học"><option value="all">Tất cả môn học</option></select>
+     <input id="bankSearchInput" type="search" placeholder="Tìm chuyên đề...">
+    </div>
+    <div id="bankList" class="bank-list"><p class="muted">Chưa có chuyên đề nào được lưu.</p></div>
+    <div class="backup-bar">
+     <button id="exportBackupBtn" class="btn-mini" type="button">⬇ Xuất file sao lưu (.json)</button>
+     <label class="btn-mini">⬆ Nhập file sao lưu<input id="importBackupInput" type="file" accept=".json,application/json" hidden></label>
+    </div>
+   </section>
+
+   <section class="panel"><div class="section-heading"><div><p class="eyebrow">THEO DÕI</p><h2>Lịch sử làm bài</h2></div><button id="clearHistoryBtn" class="text-btn">Xóa</button></div><div id="historyList" class="history-list"><p class="muted">Chưa có lần thi nào.</p></div></section>
+   <section class="panel"><p class="eyebrow">PHÂN TÍCH HỌC TẬP</p><h2>Câu hỏi thường sai</h2><div id="weakList" class="history-list"><p class="muted">Chưa có dữ liệu. Hãy làm bài để bắt đầu thống kê.</p></div><button id="clearStatsBtn" class="text-btn">Xóa thống kê lỗi</button></section>
+  </aside>
+ </div>
+</section>
+
+<section id="reviewView" class="hidden">
+ <div class="review-editor-top">
+  <div><p class="eyebrow">BƯỚC 02 · KIỂM TRA, PHÂN LOẠI &amp; LƯU CHUYÊN ĐỀ</p><h1>Xem trước và chỉnh sửa</h1>
+  <p class="muted" id="reviewFileName">Đặt tên Môn học, Chuyên đề, thêm hình minh họa và lưu vào kho ngân hàng.</p></div>
+  <div class="review-editor-actions">
+   <select id="newQuestionTypeSelect" class="type-select-toolbar" aria-label="Chọn loại câu hỏi mới">
+    <option value="mc">Loại mới: Trắc nghiệm A–D</option>
+    <option value="tf">Loại mới: Đúng / Sai (a–d)</option>
+    <option value="short">Loại mới: Trả lời ngắn</option>
+   </select>
+   <button id="addQuestionBtn" class="btn btn-light" type="button">＋ Thêm câu</button>
+   <label class="btn btn-light">＋ Nạp thêm file vào bộ này<input id="appendFilesInput" type="file" multiple accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></label>
+   <button id="saveBankBtn" class="btn btn-primary" type="button">Lưu vào kho chuyên đề →</button>
+  </div>
+ </div>
+
+ <div class="editor-meta-card">
+  <div class="meta-field">
+   <label for="editorSubjectInput">Môn học *</label>
+   <input id="editorSubjectInput" type="text" list="subjectSuggestions" placeholder="VD: Sinh học, Vật lý, Hóa học...">
+  </div>
+  <div class="meta-field">
+   <label for="editorTopicInput">Tên chuyên đề / Bộ đề *</label>
+   <input id="editorTopicInput" type="text" placeholder="VD: Chuyên đề 1 - Cơ chế di truyền và biến dị">
+  </div>
+  <div class="meta-field">
+   <label for="editorSaveMode">Chế độ lưu</label>
+   <select id="editorSaveMode">
+    <option value="upsert">Lưu / Cập nhật chuyên đề này</option>
+    <option value="saveAsNew">Lưu thành chuyên đề mới (nhân bản)</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="review-notice"><strong>Mẹo quản lý:</strong> Bạn có thể bấm <em>＋ Nạp thêm file vào bộ này</em> để gộp thêm đề từ nhiều file PDF/DOCX vào cùng một chuyên đề, hoặc chèn hình minh họa (tải ảnh / kéo thả / dán <strong>Ctrl+V</strong>) cho từng câu.</div>
+ <div id="detectedSummary" class="detected-summary"></div>
+ <div class="bulk-type-bar">
+  <span>Chuyển nhanh toàn bộ câu:</span>
+  <button id="bulkMcBtn" class="btn-mini" type="button">Tất cả sang Trắc nghiệm A–D</button>
+  <button id="bulkTfBtn" class="btn-mini" type="button">Tất cả sang Đúng / Sai</button>
+  <button id="bulkShortBtn" class="btn-mini" type="button">Tất cả sang Trả lời ngắn</button>
+ </div>
+ <div id="questionEditorList" class="question-editor-list"></div>
+ <div class="review-bottom-actions"><button id="backToUploadBtn" class="btn btn-light" type="button">← Về trang chủ</button><button id="saveBankBottomBtn" class="btn btn-primary" type="button">Lưu vào kho chuyên đề →</button></div>
+</section>
+
+<section id="examView" class="hidden">
+ <div class="exam-top"><button id="backBtn" class="text-btn">← Thoát bài thi</button><div class="exam-code" id="examCode">MÃ ĐỀ 001</div><div class="timer-box"><span>THỜI GIAN CÒN LẠI</span><strong id="timer">30:00</strong></div></div>
+ <div class="exam-layout"><section class="panel question-panel"><div class="question-meta"><span id="questionNumber">CÂU 1 / 10</span><span id="answeredCount">Đã trả lời: 0</span></div><div class="progress-track"><div id="progressBar"></div></div><div id="typeBadge" class="type-badge">TRẮC NGHIỆM</div><h2 id="questionText"></h2><div id="questionImageBox" class="question-image-box hidden"><img id="questionImage" alt="Hình minh họa câu hỏi"></div><div id="options" class="options-list"></div><div id="shortAnswerWrap" class="short-answer-wrap hidden"><label for="shortAnswerInput">Nhập câu trả lời</label><input id="shortAnswerInput" type="text" placeholder="Nhập đáp án của bạn..."><small>Hệ thống sẽ bỏ qua khoảng trắng thừa khi chấm.</small></div><div class="question-actions"><button id="prevBtn" class="btn btn-light">← Câu trước</button><button id="nextBtn" class="btn btn-primary">Câu tiếp theo →</button></div></section>
+ <aside class="panel navigator-panel"><h3>Danh sách câu hỏi</h3><p class="muted small">Nhấn số câu để chuyển nhanh.</p><div id="questionNav" class="question-nav"></div><div class="legend"><span><i class="dot done"></i> Đã trả lời</span><span><i class="dot"></i> Chưa trả lời</span></div><button id="submitBtn" class="btn btn-submit full">Nộp bài thi</button></aside></div>
+</section>
+<section id="resultView" class="hidden"><div class="result-header"><p class="eyebrow">HOÀN THÀNH BÀI THI</p><h1>Kết quả của bạn</h1><p class="muted" id="resultSubtitle"></p></div><div class="panel score-panel"><div class="score-circle"><strong id="scoreValue">0</strong><span>điểm</span></div><div class="score-stats"><div><strong id="correctValue">0</strong><span>Điểm/câu đúng quy đổi</span></div><div><strong id="wrongValue">0</strong><span>Câu/ý sai</span></div><div><strong id="unansweredValue">0</strong><span>Câu bỏ trống</span></div></div></div><div class="result-actions"><button id="retryBtn" class="btn btn-primary">Về trang chủ</button><button id="reviewBtn" class="btn btn-light">Xem đáp án và giải thích</button></div><div id="reviewList" class="review-list hidden"></div></section>
+</main><footer>QUIZ MASTER <span>·</span> Công cụ tự học đa chuyên đề</footer><div id="toast" class="toast" role="status"></div><script src="app.js"></script>
+</body></html>
