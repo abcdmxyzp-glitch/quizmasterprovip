@@ -795,7 +795,28 @@ function finishExam(auto){
 function buildReview(grades){
  $("reviewList").innerHTML="";examQuestions.forEach((q,i)=>{const g=grades[i],card=document.createElement("article");card.className="review-card";const h=document.createElement("h3");h.textContent=`Câu ${i+1} · ${q.type==="mc"?"Trắc nghiệm":q.type==="tf"?"Đúng/Sai":"Trả lời ngắn"}: ${q.text}`;card.append(h);if(q.image){const img=document.createElement("img");img.className="review-card-img";img.src=q.image;img.alt=`Hình minh họa Câu ${i+1}`;card.append(img)}const p=document.createElement("p");p.className=g.correct?"correct-text":"wrong-text";
  let your="";if(q.type==="mc")your=answers[q.id]||"Chưa trả lời";else if(q.type==="short")your=answers[q.id]||"Chưa trả lời";else your=q.statements.map(s=>`${s.label}) ${answers[q.id]?.[s.label]||"Chưa chọn"}`).join(", ");
- p.textContent=`Bạn trả lời: ${your} · ${g.correct?"Đúng":"Chưa chính xác"}`;const key=document.createElement("p");key.className="correct-text";key.textContent=g.detail;card.append(p,key);if(q.explanation){const ex=document.createElement("p");ex.className="explanation";ex.textContent="Giải thích: "+q.explanation;card.append(ex)}$("reviewList").append(card)});
+ p.textContent=`Bạn trả lời: ${your} · ${g.correct?"Đúng":"Chưa chính xác"}`;const key=document.createElement("p");key.className="correct-text";key.textContent=g.detail;card.append(p,key);const ansBox = document.createElement("div");
+ansBox.className = "review-answer-content small";
+ansBox.style.marginTop = "6px";
+
+if (q.type === "mc" && Array.isArray(q.options)) {
+  const letters = ["A", "B", "C", "D"];
+  const idx = typeof q.answer === "number" ? q.answer : letters.indexOf(String(q.answer || "").toUpperCase());
+  const text = idx >= 0 && q.options[idx] !== undefined ? `${letters[idx]}. ${q.options[idx]}` : String(q.answer ?? "");
+  ansBox.innerHTML = `<strong>Nội dung đáp án:</strong> ${escapeHtml(text)}`;
+} else if (q.type === "tf" && Array.isArray(q.statements)) {
+  ansBox.innerHTML = q.statements.map((s, idx) => {
+    const lbl = s.label || ["a", "b", "c", "d"][idx] || "";
+    const stmt = s.text || s.content || s.label || "";
+    const val = Array.isArray(q.answer) ? q.answer[idx] : (q.answer?.[lbl] ?? s.answer);
+    const flag = val === true || val === "Đúng" || val === "true" ? "Đúng" : "Sai";
+    return `<div style="margin-top:3px;"><strong>${escapeHtml(lbl)})</strong> ${escapeHtml(String(stmt))} — <em>Đáp án: <strong>${flag}</strong></em></div>`;
+  }).join("");
+} else if (q.answer !== undefined) {
+  ansBox.innerHTML = `<strong>Nội dung đáp án:</strong> ${escapeHtml(String(q.answer))}`;
+}
+
+card.appendChild(ansBox);if(q.explanation){const ex=document.createElement("p");ex.className="explanation";ex.textContent="Giải thích: "+q.explanation;card.append(ex)}$("reviewList").append(card)});
 }
 $("reviewBtn").onclick=()=>{$("reviewList").classList.toggle("hidden");$("reviewBtn").textContent=$("reviewList").classList.contains("hidden")?"Xem đáp án và giải thích":"Ẩn phần đáp án"};
 $("retryBtn").onclick=()=>showView(homeView);
