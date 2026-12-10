@@ -802,20 +802,13 @@ ansBox.style.marginTop = "6px";
 if (q.type === "mc" && Array.isArray(q.options)) {
   const letters = ["A", "B", "C", "D"];
   const idx = typeof q.answer === "number" ? q.answer : letters.indexOf(String(q.answer || "").toUpperCase());
-  const text = idx >= 0 && q.options[idx] !== undefined ? `${letters[idx]}. ${q.options[idx]}` : String(q.answer ?? "");
+  const rawOpt = idx >= 0 ? q.options[idx] : undefined;
+  const optText = typeof rawOpt === "object" && rawOpt !== null
+    ? (rawOpt.text ?? rawOpt.content ?? rawOpt.label ?? rawOpt.value ?? "")
+    : (rawOpt ?? "");
+  const text = idx >= 0 && rawOpt !== undefined ? `${letters[idx]}. ${optText}` : String(q.answer ?? "");
   ansBox.innerHTML = `<strong>Nội dung đáp án:</strong> ${escapeHtml(text)}`;
-} else if (q.type === "tf" && Array.isArray(q.statements)) {
-  ansBox.innerHTML = q.statements.map((s, idx) => {
-    const lbl = s.label || ["a", "b", "c", "d"][idx] || "";
-    const stmt = s.text || s.content || s.label || "";
-    const val = Array.isArray(q.answer) ? q.answer[idx] : (q.answer?.[lbl] ?? s.answer);
-    const flag = val === true || val === "Đúng" || val === "true" ? "Đúng" : "Sai";
-    return `<div style="margin-top:3px;"><strong>${escapeHtml(lbl)})</strong> ${escapeHtml(String(stmt))} — <em>Đáp án: <strong>${flag}</strong></em></div>`;
-  }).join("");
-} else if (q.answer !== undefined) {
-  ansBox.innerHTML = `<strong>Nội dung đáp án:</strong> ${escapeHtml(String(q.answer))}`;
 }
-
 card.appendChild(ansBox);if(q.explanation){const ex=document.createElement("p");ex.className="explanation";ex.textContent="Giải thích: "+q.explanation;card.append(ex)}$("reviewList").append(card)});
 }
 $("reviewBtn").onclick=()=>{$("reviewList").classList.toggle("hidden");$("reviewBtn").textContent=$("reviewList").classList.contains("hidden")?"Xem đáp án và giải thích":"Ẩn phần đáp án"};
